@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.Negotiate" />
+    <PackageReference Include="Netcompany.Net.ErrorHandling.AspNetCore" />
+    <PackageReference Include="Netcompany.Net.Logging.Serilog" />
+    <PackageReference Include="Netcompany.Net.UnitOfWork.Cqs" />
+    <PackageReference Include="Netcompany.Net.Validation.AspNetCore" />
+    <PackageReference Include="Netcompany.Net.Validation.Cqs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\RoutePlanning.Application\RoutePlanning.Application.csproj" />
+    <ProjectReference Include="..\RoutePlanning.Infrastructure\RoutePlanning.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

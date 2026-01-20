@@ -1,0 +1,30 @@
+<Project>
+  <PropertyGroup>
+    <!-- Enable central package management, https://learn.microsoft.com/en-us/nuget/consume-packages/Central-Package-Management -->
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.Negotiate" Version="8.0.13" />
+    <PackageVersion Include="Microsoft.Data.Sqlite.Core" Version="8.0.13" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="8.0.13" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.13" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.13.0" />
+    <PackageVersion Include="Netcompany.Net.Cqs" Version="3.0.0-beta.2" />
+    <PackageVersion Include="Netcompany.Net.DomainDrivenDesign" Version="3.0.0-beta.2" />
+    <PackageVersion Include="Netcompany.Net.DomainDrivenDesign.Abstractions.Guid" Version="3.0.0-beta.2" />
+    <PackageVersion Include="Netcompany.Net.DomainDrivenDesign.EntityFrameworkCore" Version="3.0.0-beta.2" />
+    <PackageVersion Include="Netcompany.Net.ErrorHandling.AspNetCore" Version="3.0.0-beta.2" />
+    <PackageVersion Include="Netcompany.Net.Events" Version="3.0.0-beta.2" />
+    <PackageVersion Include="Netcompany.Net.Logging.Serilog" Version="3.0.0-beta.2" />
+    <PackageVersion Include="Netcompany.Net.Testing.Api" Version="3.0.0-beta.2" />
+    <PackageVersion Include="Netcompany.Net.UnitOfWork.AmbientTransactions" Version="3.0.0-beta.2" />
+    <PackageVersion Include="Netcompany.Net.UnitOfWork.Cqs" Version="3.0.0-beta.2" />
+    <PackageVersion Include="Netcompany.Net.Validation" Version="3.0.0-beta.2" />
+    <PackageVersion Include="Netcompany.Net.Validation.AspNetCore" Version="3.0.0-beta.2" />
+    <PackageVersion Include="Netcompany.Net.Validation.Cqs" Version="3.0.0-beta.2" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="8.0.11" />
+    <PackageVersion Include="coverlet.collector" Version="6.0.4" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+</Project>
