@@ -4,6 +4,8 @@ using Netcompany.Net.Logging.Serilog;
 using Netcompany.Net.UnitOfWork;
 using Netcompany.Net.Validation;
 using RoutePlanning.Application;
+using RoutePlanning.Domain.Locations.Services;
+using RoutePlanning.Domain.Locations.Services.Factories;
 using RoutePlanning.Infrastructure;
 
 namespace RoutePlanning.Client.Web;
@@ -14,8 +16,12 @@ public sealed class Program
     {
         var builder = WebApplication.CreateBuilder(args);
 
-        builder.Services.AddRoutePlanningInfrastructure();
+        builder.Services.AddRoutePlanningInfrastructure(builder.Configuration);
         builder.Services.AddRoutePlanningApplication();
+
+        // Add new services for route planning
+        builder.Services.AddScoped<IExternalTransportService, ExternalTransportService>();
+        builder.Services.AddScoped<RouteServiceFactory>();
 
         builder.Services.AddCqs<Program>(options => options.UseValidation().UseUnitOfWork());
         builder.Services.AddUnhandledExceptionMiddleware();
@@ -23,6 +29,14 @@ public sealed class Program
 
         builder.Services.AddRazorPages();
         builder.Services.AddServerSideBlazor();
+
+        // Add API support
+        builder.Services.AddControllers();
+        builder.Services.AddEndpointsApiExplorer();
+        builder.Services.AddSwaggerGen(c =>
+        {
+            c.SwaggerDoc("v1", new() { Title = "Route Planning API", Version = "v1" });
+        });
 
         builder.Services.AddSimpleAuthentication();
         builder.Services.AddApiTokenAuthorization(builder.Configuration);
@@ -33,6 +47,17 @@ public sealed class Program
 
         await DatabaseInitialization.SeedDatabase(app);
 
+        // Add Swagger UI (only in development)
+        if (app.Environment.IsDevelopment())
+        {
+            app.UseSwagger();
+            app.UseSwaggerUI(c =>
+            {
+                c.SwaggerEndpoint("/swagger/v1/swagger.json", "Route Planning API v1");
+                c.RoutePrefix = "swagger"; // Access at /swagger
+            });
+        }
+
         if (app.Environment.IsProduction())
         {
             app.UseUnhandledExceptionMiddleware();
@@ -42,8 +67,6 @@ public sealed class Program
         app.UseHttpsRedirection();
         app.UseStaticFiles();
         app.UseRouting();
-        app.UseAuthentication();
-        app.UseAuthorization();
         app.MapControllers();
         app.MapBlazorHub();
         app.MapFallbackToPage("/_Host");

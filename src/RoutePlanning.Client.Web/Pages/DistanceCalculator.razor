@@ -1,4 +1,5 @@
 ﻿@page "/distancecalculator"
+@using RoutePlanning.Domain.Locations
 
 <PageTitle>Distance Calculator</PageTitle>
 
@@ -7,17 +8,142 @@
 <LocationSelector Label="Source" Locations="@Locations" @bind-Selected="SelectedSource"></LocationSelector>
 <LocationSelector Label="Destination" Locations="@Locations" @bind-Selected="SelectedDestination"></LocationSelector>
 
-<button class="btn btn-primary mb-5" @onclick="CalculateDistance">Calculate</button>
+<button class="btn btn-primary mb-5" @onclick="CalculateRoutes">Calculate All Routes</button>
 
 <br />
 
-@if (DisplayDistance is not null)
+@if (Routes != null && Routes.Any())
 {
-    <span class="alert alert-primary">
-        <span>@DisplaySource</span>
-        <span class="oi oi-arrow-right mr-1" aria-hidden="true"></span>
-        <span>@DisplayDistance km</span>
-        <span class="oi oi-arrow-right" aria-hidden="true"></span>
-        <span>@DisplayDestination</span>
-    </span>
+    <div class="row">
+        <!-- Optimal Route (Land Preferred) -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5>🚛 Optimal Route (Land Preferred)</h5>
+                </div>
+                <div class="card-body">
+                    @if (Routes.ContainsKey(OptimizationMode.Optimal) && Routes[OptimizationMode.Optimal].IsValid)
+                    {
+                        var route = Routes[OptimizationMode.Optimal];
+                        @:<p><strong>Total Distance:</strong>
+                        @route.TotalDistance.Value
+                        @:km</p>
+                        <p><strong>Total Time:</strong> @route.TotalTime.Value.TotalHours.ToString("F1") hours</p>
+                        <p><strong>Total Cost:</strong> $@route.TotalCost.Value.ToString("F2")</p>
+
+                        <h6>Route Details:</h6>
+                        @:<ul class="list-unstyled">
+                        foreach (var segment in route.Segments)
+                        {
+                            <li class="mb-2">
+                                <span class="badge @GetTransportBadgeClass(segment.Connection.TransportMode)">
+                                    @GetTransportIcon(segment.Connection.TransportMode) @segment.Connection.TransportMode
+                                </span>
+                                <br/>
+                                <small>
+                                    @segment.Connection.Source.Name → @segment.Connection.Destination.Name
+                                    (@segment.Connection.Distance.Value km, @(segment.Time.Value.TotalHours.ToString("F1"))h, $@segment.Cost.Value.ToString("F2"))
+                                </small>
+                            </li>
+                        }
+
+
+                        @:</ul>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No route available</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Fastest Route -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5>✈️ Fastest Route</h5>
+                </div>
+                <div class="card-body">
+                    @if (Routes.ContainsKey(OptimizationMode.Fastest) && Routes[OptimizationMode.Fastest].IsValid)
+                    {
+                        var route = Routes[OptimizationMode.Fastest];
+                        <p><strong>Total Distance:</strong> @route.TotalDistance.Value km</p>
+                        <p><strong>Total Time:</strong> @route.TotalTime.Value.TotalHours.ToString("F1") hours</p>
+                        <p><strong>Total Cost:</strong> $@route.TotalCost.Value.ToString("F2")</p>
+
+                        <h6>Route Details:</h6>
+                        <ul class="list-unstyled">
+                            @foreach (var segment in route.Segments)
+                            {
+                                <li class="mb-2">
+                                    <span class="badge @GetTransportBadgeClass(segment.Connection.TransportMode)">
+                                        @GetTransportIcon(segment.Connection.TransportMode) @segment.Connection.TransportMode
+                                    </span>
+                                    <br />
+                                    <small>
+                                        @segment.Connection.Source.Name → @segment.Connection.Destination.Name
+                                        (@segment.Connection.Distance.Value km, @segment.Time.Value.TotalHours.ToString("F1")h, $@segment.Cost.Value.ToString("F2"))
+                                    </small>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No route available</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Cheapest Route -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-warning text-white">
+                    <h5>🚢 Cheapest Route</h5>
+                </div>
+                <div class="card-body">
+                    @if (Routes.ContainsKey(OptimizationMode.Cheapest) && Routes[OptimizationMode.Cheapest].IsValid)
+                    {
+                        var route = Routes[OptimizationMode.Cheapest];
+                        <p><strong>Total Distance:</strong> @route.TotalDistance.Value km</p>
+                        <p><strong>Total Time:</strong> @route.TotalTime.Value.TotalHours.ToString("F1") hours</p>
+                        <p><strong>Total Cost:</strong> $@route.TotalCost.Value.ToString("F2")</p>
+
+                        <h6>Route Details:</h6>
+                        <ul class="list-unstyled">
+                            @foreach (var segment in route.Segments)
+                            {
+                                <li class="mb-2">
+                                    <span class="badge @GetTransportBadgeClass(segment.Connection.TransportMode)">
+                                        @GetTransportIcon(segment.Connection.TransportMode) @segment.Connection.TransportMode
+                                    </span>
+                                    <br />
+                                    <small>
+                                        @segment.Connection.Source.Name → @segment.Connection.Destination.Name
+                                        (@segment.Connection.Distance.Value km, @segment.Time.Value.TotalHours.ToString("F1")h, $@segment.Cost.Value.ToString("F2"))
+                                    </small>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No route available</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (IsLoading)
+{
+    <div class="text-center">
+        <div class="spinner-border" role="status">
+            <span class="sr-only">Loading...</span>
+        </div>
+        <p>Calculating routes...</p>
+    </div>
 }

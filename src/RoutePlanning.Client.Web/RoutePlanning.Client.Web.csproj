@@ -4,11 +4,13 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Negotiate" />
+    <PackageReference Include="Microsoft.OpenApi" />
     <PackageReference Include="Netcompany.Net.ErrorHandling.AspNetCore" />
     <PackageReference Include="Netcompany.Net.Logging.Serilog" />
     <PackageReference Include="Netcompany.Net.UnitOfWork.Cqs" />
     <PackageReference Include="Netcompany.Net.Validation.AspNetCore" />
     <PackageReference Include="Netcompany.Net.Validation.Cqs" />
+    <PackageReference Include="Swashbuckle.AspNetCore" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\RoutePlanning.Application\RoutePlanning.Application.csproj" />

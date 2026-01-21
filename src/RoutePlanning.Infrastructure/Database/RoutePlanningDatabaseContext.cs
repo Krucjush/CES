@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 
 namespace RoutePlanning.Infrastructure.Database;
+
 public sealed class RoutePlanningDatabaseContext : DbContext
 {
     public RoutePlanningDatabaseContext(DbContextOptions dbContextOptions) : base(dbContextOptions)

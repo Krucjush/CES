@@ -3,14 +3,15 @@ using Netcompany.Net.DomainDrivenDesign.Models;
 
 namespace RoutePlanning.Domain.Locations;
 
-[DebuggerDisplay("{Source} --{Distance}--> {Destination}")]
+[DebuggerDisplay("{Source} --{Distance}({TransportMode})--> {Destination}")]
 public sealed class Connection : Entity<Connection>
 {
-    public Connection(Location source, Location destination, Distance distance)
+    public Connection(Location source, Location destination, Distance distance, TransportMode transportMode)
     {
         Source = source;
         Destination = destination;
         Distance = distance;
+        TransportMode = transportMode;
     }
 
     private Connection()
@@ -25,4 +26,8 @@ public sealed class Connection : Entity<Connection>
     public Location Destination { get; private set; }
 
     public Distance Distance { get; private set; }
+
+    public TransportMode TransportMode { get; private set; }
+
+    public bool IsExternal => TransportMode != TransportMode.Land;
 }

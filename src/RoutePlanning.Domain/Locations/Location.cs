@@ -17,12 +17,17 @@ public sealed class Location : AggregateRoot<Location>
 
     public IReadOnlyCollection<Connection> Connections => connections.AsReadOnly();
 
-    public Connection AddConnection(Location destination, int distance)
+    public Connection AddConnection(Location destination, int distance, TransportMode transportMode = TransportMode.Land)
     {
-        Connection connection = new(this, destination, distance);
+        Connection connection = new(this, destination, distance, transportMode);
 
         connections.Add(connection);
 
         return connection;
+    }
+
+    public Connection AddConnection(Location destination, int distance)
+    {
+        return AddConnection(destination, distance, TransportMode.Land);
     }
 }
