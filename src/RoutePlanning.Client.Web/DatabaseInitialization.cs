@@ -1,5 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Netcompany.Net.UnitOfWork;
+﻿using Netcompany.Net.UnitOfWork;
 using RoutePlanning.Domain.Locations;
 using RoutePlanning.Domain.Users;
 using RoutePlanning.Infrastructure.Database;
@@ -13,15 +12,14 @@ public static class DatabaseInitialization
         using var serviceScope = app.Services.CreateScope();
 
         var context = serviceScope.ServiceProvider.GetRequiredService<RoutePlanningDatabaseContext>();
-
-        // Use Migrate instead of EnsureCreated for real database
-        await context.Database.MigrateAsync();
+        // EnsureCreatedAsync is used for in-memory databases
+        await context.Database.EnsureCreatedAsync();
 
         var unitOfWorkManager = serviceScope.ServiceProvider.GetRequiredService<IUnitOfWorkManager>();
         await using var unitOfWork = unitOfWorkManager.Initiate();
 
-        // Use Set<Location>() since you don't have explicit DbSet properties
-        if (!await context.Set<Location>().AnyAsync())
+        // Check if data already exists to prevent re-seeding
+        if (!context.Set<Location>().Any())
         {
             await SeedUsers(context);
             await SeedLocationsAndRoutes(context);

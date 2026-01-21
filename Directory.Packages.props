@@ -5,9 +5,10 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.Negotiate" Version="8.0.13" />
-    <PackageVersion Include="Microsoft.Data.Sqlite.Core" Version="8.0.13" />
+    <PackageVersion Include="Microsoft.Data.Sqlite" Version="8.0.23" />
+    <PackageVersion Include="Microsoft.Data.Sqlite.Core" Version="8.0.23" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="8.0.13" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.13" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.23" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.23" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.13.0" />
     <PackageVersion Include="Microsoft.OpenApi" Version="3.2.0" />

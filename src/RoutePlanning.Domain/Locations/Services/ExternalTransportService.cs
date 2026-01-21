@@ -1,20 +1,7 @@
-﻿using System.Net.Http.Json;
-using Microsoft.Extensions.Logging;
-
-namespace RoutePlanning.Domain.Locations.Services;
+﻿namespace RoutePlanning.Domain.Locations.Services;
 
 public class ExternalTransportService : IExternalTransportService
 {
-    private readonly HttpClient _httpClient;
-    private readonly ILogger<ExternalTransportService> _logger;
-
-    // Inject HttpClient and ILogger for real API calls
-    public ExternalTransportService(HttpClient httpClient, ILogger<ExternalTransportService> logger)
-    {
-        _httpClient = httpClient;
-        _logger = logger;
-    }
-
     public async Task<(Cost Cost, TravelTime Time)> GetTransportInfoAsync(Location source, Location destination, TransportMode mode)
     {
         return mode switch
@@ -25,61 +12,44 @@ public class ExternalTransportService : IExternalTransportService
         };
     }
 
-    private async Task<(Cost Cost, TravelTime Time)> GetAirTransportInfo(Location source, Location destination)
+    private static async Task<(Cost Cost, TravelTime Time)> GetAirTransportInfo(Location source, Location destination)
     {
-        // Example URL for a real API
-        var apiUrl = $"https://api.air-vendor.com/quote?from={source.Name}&to={destination.Name}";
+        await Task.Delay(50); // Simulate API call latency
 
-        try
-        {
-            // 1. Make the real HTTP call
-            var apiResult = await _httpClient.GetFromJsonAsync<ExternalApiResponse>(apiUrl);
+        var estimatedDistance = EstimateDistance(source, destination);
 
-            if (apiResult is null)
-            {
-                throw new InvalidOperationException("Failed to get a valid response from the air transport API.");
-            }
+        // Air transport: Expensive but very fast
+        var baseCost = 500m;
+        var costPerKm = 2m;
+        var speedKmPerHour = 800;
 
-            // 2. Map the real API data to your domain objects
-            var cost = new Cost(apiResult.Cost);
-            // Assuming the API gives time in hours
-            var time = new TravelTime(TimeSpan.FromHours(apiResult.TimeInHours));
+        var cost = new Cost(baseCost + (costPerKm * estimatedDistance));
+        var time = new TravelTime(TimeSpan.FromHours(estimatedDistance / (double)speedKmPerHour));
 
-            // You don't need distance here for the algorithm, but you could use it for display if needed.
-
-            return (cost, time);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to retrieve air transport data for {Source} to {Destination}.", source.Name, destination.Name);
-            // Decide on a fallback strategy: re-throw the exception to fail the route calculation,
-            // or return a high-cost/high-time value to make this route undesirable.
-            throw;
-        }
+        return (cost, time);
     }
 
-    private async Task<(Cost Cost, TravelTime Time)> GetWaterTransportInfo(Location source, Location destination)
+    private static async Task<(Cost Cost, TravelTime Time)> GetWaterTransportInfo(Location source, Location destination)
     {
-        var apiUrl = $"https://api.water-vendor.com/quote?from={source.Name}&to={destination.Name}";
+        await Task.Delay(50); // Simulate API call latency
 
-        try
-        {
-            var apiResult = await _httpClient.GetFromJsonAsync<ExternalApiResponse>(apiUrl);
+        var estimatedDistance = EstimateDistance(source, destination);
 
-            if (apiResult is null)
-            {
-                throw new InvalidOperationException("Failed to get a valid response from the water transport API.");
-            }
+        // Water transport: Cheap but slow
+        var baseCost = 50m;
+        var costPerKm = 0.2m;
+        var speedKmPerHour = 30;
 
-            var cost = new Cost(apiResult.Cost);
-            var time = new TravelTime(TimeSpan.FromHours(apiResult.TimeInHours));
+        var cost = new Cost(baseCost + (costPerKm * estimatedDistance));
+        var time = new TravelTime(TimeSpan.FromHours(estimatedDistance / (double)speedKmPerHour));
 
-            return (cost, time);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to retrieve water transport data for {Source} to {Destination}.", source.Name, destination.Name);
-            throw;
-        }
+        return (cost, time);
+    }
+
+    // This function creates consistent, fake distances for testing
+    private static int EstimateDistance(Location source, Location destination)
+    {
+        var hash = (source.Name + destination.Name).GetHashCode();
+        return Math.Abs(hash % 1000) + 200; // Produces a predictable number between 200-1199
     }
 }
